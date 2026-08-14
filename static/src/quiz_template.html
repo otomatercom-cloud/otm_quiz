@@ -81,6 +81,7 @@ input:focus{outline:none;border-color:var(--orange);}
   width:60px;height:60px;border-radius:50%;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;
   margin:0 auto 14px;font-size:26px;
 }
+.result-percentage{font-size:52px;font-weight:900;line-height:1;margin-bottom:8px;letter-spacing:-.01em;}
 .result-label{font-size:23px;font-weight:800;line-height:1.3;}
 .result-msg{font-size:13.5px;opacity:.92;margin-top:8px;}
 .reg-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;}
@@ -166,6 +167,7 @@ input:focus{outline:none;border-color:var(--orange);}
     <div class="result-sub" id="resultSubtitle">Your Quiz Results</div>
     <div class="result-card" id="resultCard">
       <div class="badge">🏅</div>
+      <div class="result-percentage" id="resultPercentage"></div>
       <div class="result-label" id="resultLabel"></div>
       <div class="result-msg" id="resultMsg"></div>
     </div>
@@ -364,6 +366,7 @@ async function submitQuiz(){
 
 function showResult(result){
   el('resultName').textContent = el('regName').value.trim() || 'there';
+  el('resultPercentage').textContent = result.percentage + '%';
   el('resultLabel').textContent = result.band_label || 'Quiz Completed';
   el('resultMsg').textContent = result.band_message || '';
   el('resultRegNo').textContent = result.registration_no || '';

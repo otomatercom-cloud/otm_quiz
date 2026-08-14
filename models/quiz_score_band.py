@@ -7,6 +7,7 @@ class OtmQuizScoreBand(models.Model):
     _name = 'otm.quiz.score.band'
     _description = 'Quiz Score Band'
     _order = 'quiz_id, min_percent'
+    _rec_name = 'label'
 
     quiz_id = fields.Many2one('otm.quiz.quiz', string='Quiz', required=True, ondelete='cascade', index=True)
     min_percent = fields.Float(string='Min %', required=True)

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-from odoo import fields, models
+from odoo import api, fields, models
 
 
 class OtmQuizQuestion(models.Model):
@@ -20,3 +20,9 @@ class OtmQuizQuestion(models.Model):
         ('C', 'Option C'),
         ('D', 'Option D'),
     ], string='Correct Option', required=True)
+
+    @api.depends('question_text')
+    def _compute_display_name(self):
+        for rec in self:
+            text = (rec.question_text or '').strip().replace('\n', ' ')
+            rec.display_name = (text[:57] + '...') if len(text) > 60 else (text or 'Question')
