@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_otm_quiz_question_import_form" model="ir.ui.view">
+        <field name="name">otm.quiz.question.import.form</field>
+        <field name="model">otm.quiz.question.import</field>
+        <field name="arch" type="xml">
+            <form string="Bulk Upload Quiz Questions">
+                <group>
+                    <field name="quiz_id" readonly="1"/>
+                    <field name="filename" invisible="1"/>
+                    <field name="file" filename="filename"/>
+                </group>
+                <p class="text-muted">
+                    Columns, in order: Question, Option A, Option B, Option C, Option D, Correct (A/B/C/D).
+                    First row is treated as a header and skipped.
+                </p>
+                <footer>
+                    <button string="Import" type="object" name="action_import" class="btn-primary"/>
+                    <button string="Cancel" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_otm_quiz_question_import" model="ir.actions.act_window">
+        <field name="name">Bulk Upload Quiz Questions</field>
+        <field name="res_model">otm.quiz.question.import</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+</odoo>

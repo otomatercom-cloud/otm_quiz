@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Question views -->
+    <record id="view_otm_quiz_question_list" model="ir.ui.view">
+        <field name="name">otm.quiz.question.list</field>
+        <field name="model">otm.quiz.question</field>
+        <field name="arch" type="xml">
+            <list string="Questions">
+                <field name="sequence" widget="handle"/>
+                <field name="question_text"/>
+                <field name="correct_option"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_otm_quiz_question_form" model="ir.ui.view">
+        <field name="name">otm.quiz.question.form</field>
+        <field name="model">otm.quiz.question</field>
+        <field name="arch" type="xml">
+            <form string="Question">
+                <sheet>
+                    <group>
+                        <field name="question_text"/>
+                    </group>
+                    <group>
+                        <group>
+                            <field name="option_a"/>
+                            <field name="option_b"/>
+                        </group>
+                        <group>
+                            <field name="option_c"/>
+                            <field name="option_d"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="correct_option"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Score band inline list -->
+    <record id="view_otm_quiz_score_band_list" model="ir.ui.view">
+        <field name="name">otm.quiz.score.band.list</field>
+        <field name="model">otm.quiz.score.band</field>
+        <field name="arch" type="xml">
+            <list string="Score Bands" editable="bottom">
+                <field name="min_percent"/>
+                <field name="max_percent"/>
+                <field name="label"/>
+                <field name="message"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Attempt views -->
+    <record id="view_otm_quiz_attempt_list" model="ir.ui.view">
+        <field name="name">otm.quiz.attempt.list</field>
+        <field name="model">otm.quiz.attempt</field>
+        <field name="arch" type="xml">
+            <list string="Attempts">
+                <field name="registration_no"/>
+                <field name="student_name"/>
+                <field name="phone"/>
+                <field name="place"/>
+                <field name="percentage"/>
+                <field name="band_id"/>
+                <field name="create_date"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_otm_quiz_attempt_form" model="ir.ui.view">
+        <field name="name">otm.quiz.attempt.form</field>
+        <field name="model">otm.quiz.attempt</field>
+        <field name="arch" type="xml">
+            <form string="Quiz Attempt">
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="registration_no" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="student_name"/>
+                            <field name="phone"/>
+                            <field name="place"/>
+                            <field name="email"/>
+                        </group>
+                        <group>
+                            <field name="quiz_id" readonly="1"/>
+                            <field name="score"/>
+                            <field name="total"/>
+                            <field name="percentage"/>
+                            <field name="band_id" readonly="1"/>
+                            <field name="valid_until"/>
+                            <field name="lead_id" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Answers">
+                            <field name="answer_ids" readonly="1">
+                                <list>
+                                    <field name="question_id"/>
+                                    <field name="selected_option"/>
+                                    <field name="is_correct"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_otm_quiz_attempt_search" model="ir.ui.view">
+        <field name="name">otm.quiz.attempt.search</field>
+        <field name="model">otm.quiz.attempt</field>
+        <field name="arch" type="xml">
+            <search string="Search Attempts">
+                <field name="registration_no"/>
+                <field name="student_name"/>
+                <field name="phone"/>
+                <field name="quiz_id"/>
+                <filter string="Group by Quiz" name="group_quiz" context="{'group_by':'quiz_id'}"/>
+                <filter string="Group by Result Band" name="group_band" context="{'group_by':'band_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- Actions that the quiz form's smart buttons reference — must be
+         defined before the form view below (Odoo loads records top-down). -->
+    <record id="action_otm_quiz_question" model="ir.actions.act_window">
+        <field name="name">Questions</field>
+        <field name="res_model">otm.quiz.question</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('quiz_id', '=', active_id)]</field>
+        <field name="context">{'default_quiz_id': active_id}</field>
+    </record>
+
+    <record id="action_otm_quiz_attempt" model="ir.actions.act_window">
+        <field name="name">Attempts</field>
+        <field name="res_model">otm.quiz.attempt</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('quiz_id', '=', active_id)]</field>
+    </record>
+
+    <!-- Quiz form -->
+    <record id="view_otm_quiz_quiz_form" model="ir.ui.view">
+        <field name="name">otm.quiz.quiz.form</field>
+        <field name="model">otm.quiz.quiz</field>
+        <field name="arch" type="xml">
+            <form string="Quiz">
+                <header>
+                    <button string="Bulk Upload Questions" type="action" name="%(action_otm_quiz_question_import)d"
+                            context="{'default_quiz_id': id}" class="oe_highlight"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button type="action" name="%(action_otm_quiz_question)d" class="oe_stat_button" icon="fa-question-circle">
+                            <field name="question_count" widget="statinfo" string="Questions"/>
+                        </button>
+                        <button type="action" name="%(action_otm_quiz_attempt)d" class="oe_stat_button" icon="fa-users">
+                            <field name="attempt_count" widget="statinfo" string="Attempts"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="e.g. Commerce Scholarship Test"/></h1>
+                    </div>
+                    <group>
+                        <group string="Public Link">
+                            <field name="slug" placeholder="commerce-2026"/>
+                            <field name="public_url" widget="url" readonly="1"/>
+                            <field name="active"/>
+                        </group>
+                        <group string="Display">
+                            <field name="title"/>
+                            <field name="subtitle"/>
+                            <field name="logo" widget="image" class="oe_avatar"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Behaviour">
+                            <field name="animation_enabled"/>
+                            <field name="valid_days"/>
+                            <field name="time_limit_minutes"/>
+                            <field name="max_attempts"/>
+                        </group>
+                        <group string="Availability Window">
+                            <field name="start_date"/>
+                            <field name="end_date"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Score Bands">
+                            <field name="band_ids"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_otm_quiz_quiz_list" model="ir.ui.view">
+        <field name="name">otm.quiz.quiz.list</field>
+        <field name="model">otm.quiz.quiz</field>
+        <field name="arch" type="xml">
+            <list string="Quizzes">
+                <field name="name"/>
+                <field name="slug"/>
+                <field name="question_count"/>
+                <field name="attempt_count"/>
+                <field name="active" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_otm_quiz_quiz" model="ir.actions.act_window">
+        <field name="name">Quizzes</field>
+        <field name="res_model">otm.quiz.quiz</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_otm_quiz_attempt_all" model="ir.actions.act_window">
+        <field name="name">All Attempts</field>
+        <field name="res_model">otm.quiz.attempt</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_otm_quiz_root" name="Quiz MCQ" sequence="66" groups="otm_quiz.group_quiz_admin"/>
+    <menuitem id="menu_otm_quiz_quiz" name="Quizzes" parent="menu_otm_quiz_root" action="action_otm_quiz_quiz" sequence="10"/>
+    <menuitem id="menu_otm_quiz_attempt_all" name="All Attempts" parent="menu_otm_quiz_root" action="action_otm_quiz_attempt_all" sequence="20"/>
+
+</odoo>

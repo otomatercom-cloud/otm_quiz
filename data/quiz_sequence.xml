@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="seq_otm_quiz_attempt" model="ir.sequence">
+        <field name="name">Quiz Attempt Registration ID</field>
+        <field name="code">otm.quiz.attempt</field>
+        <field name="prefix">REG</field>
+        <field name="padding">5</field>
+        <field name="number_next">1</field>
+        <field name="number_increment">1</field>
+    </record>
+</odoo>

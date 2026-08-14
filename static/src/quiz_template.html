@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz</title>
+<style>
+:root{
+  --bg:#141416; --card:#1d1d21; --card-2:#232327; --line:rgba(255,255,255,.08);
+  --ink:#f2f2f4; --ink-soft:#9a9aa2;
+  --orange:#f5730a; --orange-deep:#c85a05;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  min-height:100vh;background:var(--bg);color:var(--ink);
+  font-family:'Helvetica Neue',Arial,sans-serif;
+  display:flex;justify-content:center;padding:28px 16px 60px;
+}
+.wrap{width:100%;max-width:460px;}
+.top{display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:26px;}
+.logo{width:64px;height:64px;border-radius:18px;overflow:hidden;background:linear-gradient(135deg,var(--orange),#7a3fd6);
+  display:flex;align-items:center;justify-content:center;margin-bottom:14px;box-shadow:0 10px 26px rgba(245,115,10,.3);}
+.logo img{width:100%;height:100%;object-fit:cover;}
+.title{font-size:20px;font-weight:800;}
+.subtitle{font-size:13.5px;color:var(--ink-soft);margin-top:4px;}
+
+.screen{display:none;}
+.screen.active{display:block;animation:fadeUp .5s ease both;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:16px;}
+label{display:block;font-size:12px;font-weight:700;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.06em;margin:0 0 6px;}
+.field{margin-bottom:16px;}
+input{
+  width:100%;padding:13px 14px;border-radius:10px;border:1.5px solid var(--line);
+  background:var(--card-2);color:var(--ink);font-size:14.5px;
+}
+input:focus{outline:none;border-color:var(--orange);}
+.btn{
+  display:block;width:100%;padding:14px;border-radius:12px;border:none;cursor:pointer;
+  font-weight:800;font-size:15px;text-align:center;transition:transform .15s ease, opacity .15s ease;
+}
+.btn:active{transform:scale(.98);}
+.btn-primary{background:linear-gradient(135deg,var(--orange),var(--orange-deep));color:#fff;}
+.btn-primary:disabled{opacity:.4;cursor:not-allowed;}
+.btn-ghost{background:transparent;color:var(--ink-soft);border:1.5px solid var(--line);margin-top:10px;}
+.err{color:#ff8080;font-size:12.5px;margin-top:8px;display:none;}
+.err.show{display:block;}
+
+/* question screen */
+.progress-track{height:6px;background:var(--card-2);border-radius:100px;overflow:hidden;margin-bottom:20px;}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--orange),#ffb04a);border-radius:100px;transition:width .35s ease;}
+.q-count{font-size:12px;color:var(--ink-soft);margin-bottom:10px;text-align:right;}
+.q-text{font-size:17px;font-weight:700;line-height:1.4;margin-bottom:18px;}
+.opt{
+  display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:12px;border:1.5px solid var(--line);
+  background:var(--card-2);margin-bottom:10px;cursor:pointer;font-size:14.5px;transition:border-color .2s ease, background .2s ease;
+}
+.opt:hover{border-color:rgba(245,115,10,.5);}
+.opt.selected{border-color:var(--orange);background:rgba(245,115,10,.12);}
+.opt .letter{
+  width:26px;height:26px;border-radius:50%;background:var(--line);display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:800;flex-shrink:0;
+}
+.opt.selected .letter{background:var(--orange);color:#fff;}
+.nav-row{display:flex;gap:10px;margin-top:18px;}
+.nav-row .btn{margin:0;}
+
+/* result screen */
+.hey{font-size:23px;font-weight:800;text-align:center;}
+.hey .name{color:var(--orange);}
+.result-sub{text-align:center;color:var(--ink-soft);font-size:13.5px;margin:6px 0 20px;}
+.result-card{
+  background:linear-gradient(135deg,var(--orange),#d6480a);border-radius:18px;padding:30px 22px;text-align:center;margin-bottom:16px;
+  transform:scale(.9);opacity:0;
+}
+.result-card.pop{animation:popIn .55s cubic-bezier(.2,1.4,.4,1) forwards;}
+.result-card.plain{animation:fadeUp .5s ease forwards;}
+@keyframes popIn{0%{transform:scale(.7);opacity:0;}60%{transform:scale(1.05);opacity:1;}100%{transform:scale(1);opacity:1;}}
+.badge{
+  width:60px;height:60px;border-radius:50%;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;
+  margin:0 auto 14px;font-size:26px;
+}
+.result-label{font-size:23px;font-weight:800;line-height:1.3;}
+.result-msg{font-size:13.5px;opacity:.92;margin-top:8px;}
+.reg-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;}
+.reg-row{display:flex;justify-content:space-between;font-size:13.5px;padding:7px 0;}
+.reg-row .k{color:var(--ink-soft);}
+.reg-row .v{font-weight:700;}
+
+/* confetti */
+#confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5;}
+.dot{position:absolute;top:45%;left:50%;width:8px;height:8px;border-radius:50%;opacity:0;animation:burst .9s ease-out forwards;}
+@keyframes burst{
+  0%{opacity:1;transform:translate(0,0) scale(1);}
+  100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3);}
+}
+
+.loading{text-align:center;color:var(--ink-soft);font-size:13.5px;padding:40px 0;}
+</style>
+</head>
+<body>
+
+<div id="confetti"></div>
+
+<div class="wrap">
+  <div class="top">
+    <div class="logo" id="logoBox">🏆</div>
+    <div class="title" id="quizTitle">Loading…</div>
+    <div class="subtitle" id="quizSubtitle"></div>
+  </div>
+
+  <div class="loading" id="loadingMsg">Loading quiz…</div>
+
+  <!-- Screen 0: Not available (before start_date / after end_date) -->
+  <div class="screen" id="screenUnavailable">
+    <div class="card" style="text-align:center;">
+      <div style="font-size:32px;margin-bottom:10px;" id="unavailableIcon">⏳</div>
+      <div style="font-weight:800;font-size:16px;margin-bottom:6px;" id="unavailableTitle"></div>
+      <div style="color:var(--ink-soft);font-size:13.5px;" id="unavailableMsg"></div>
+    </div>
+  </div>
+
+  <!-- Screen 1: Registration -->
+  <div class="screen" id="screenReg">
+    <div class="card">
+      <div class="field">
+        <label>Name</label>
+        <input type="text" id="regName" placeholder="Your full name" required>
+      </div>
+      <div class="field">
+        <label>Phone Number</label>
+        <input type="tel" id="regPhone" placeholder="10-digit mobile number" required>
+      </div>
+      <div class="field">
+        <label>Place</label>
+        <input type="text" id="regPlace" placeholder="Your city / town">
+      </div>
+      <div class="field">
+        <label>Email</label>
+        <input type="email" id="regEmail" placeholder="you@example.com">
+      </div>
+      <button class="btn btn-primary" id="startBtn">Start Quiz →</button>
+      <div class="err" id="regErr"></div>
+    </div>
+  </div>
+
+  <!-- Screen 2: Question -->
+  <div class="screen" id="screenQuiz">
+    <div id="timerBox" style="display:none;text-align:center;font-weight:800;font-size:15px;color:var(--orange);margin-bottom:10px;">⏱ <span id="timerText">--:--</span></div>
+    <div class="q-count" id="qCount"></div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%;"></div></div>
+    <div class="card">
+      <div class="q-text" id="qText"></div>
+      <div id="qOpts"></div>
+    </div>
+    <div class="nav-row">
+      <button class="btn btn-ghost" id="prevBtn" style="display:none;">← Previous</button>
+      <button class="btn btn-primary" id="nextBtn" disabled>Next →</button>
+    </div>
+  </div>
+
+  <!-- Screen 3: Result -->
+  <div class="screen" id="screenResult">
+    <div class="hey"><span>Hey </span><span class="name" id="resultName"></span> 👋</div>
+    <div class="result-sub" id="resultSubtitle">Your Quiz Results</div>
+    <div class="result-card" id="resultCard">
+      <div class="badge">🏅</div>
+      <div class="result-label" id="resultLabel"></div>
+      <div class="result-msg" id="resultMsg"></div>
+    </div>
+    <div class="reg-card">
+      <div class="reg-row"><span class="k">Registration ID:</span><span class="v" id="resultRegNo"></span></div>
+      <div class="reg-row"><span class="k">Score:</span><span class="v" id="resultScore"></span></div>
+      <div class="reg-row"><span class="k">Valid Until:</span><span class="v" id="resultValidUntil" style="color:var(--orange);"></span></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SLUG = '__QUIZ_SLUG__';
+let quizData = null;
+let questions = [];
+let current = 0;
+const answers = {}; // question_id -> 'A'|'B'|'C'|'D'
+
+const el = id => document.getElementById(id);
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  el(id).classList.add('active');
+}
+
+async function loadQuiz(){
+  try{
+    const res = await fetch('/otm_quiz/api/' + encodeURIComponent(SLUG));
+    quizData = await res.json();
+    if(quizData.error) throw new Error(quizData.error);
+  }catch(e){
+    el('loadingMsg').textContent = 'Could not load this quiz. ' + (e.message || '');
+    return;
+  }
+  questions = quizData.questions || [];
+  el('quizTitle').textContent = quizData.title || 'Quiz';
+  el('quizSubtitle').textContent = quizData.subtitle || '';
+  document.title = quizData.title || 'Quiz';
+  if(quizData.logo_url){
+    el('logoBox').innerHTML = '<img src="' + quizData.logo_url + '" alt="Logo">';
+  }
+  el('loadingMsg').style.display = 'none';
+
+  if(quizData.status === 'not_started'){
+    el('unavailableIcon').textContent = '⏳';
+    el('unavailableTitle').textContent = 'This quiz hasn\'t opened yet';
+    el('unavailableMsg').textContent = quizData.start_date ? ('Opens on ' + quizData.start_date) : 'Please check back later.';
+    showScreen('screenUnavailable');
+    return;
+  }
+  if(quizData.status === 'closed'){
+    el('unavailableIcon').textContent = '🔒';
+    el('unavailableTitle').textContent = 'This quiz has closed';
+    el('unavailableMsg').textContent = quizData.end_date ? ('It closed on ' + quizData.end_date) : 'Submissions are no longer accepted.';
+    showScreen('screenUnavailable');
+    return;
+  }
+  showScreen('screenReg');
+}
+loadQuiz();
+
+el('startBtn').addEventListener('click', async () => {
+  const name = el('regName').value.trim();
+  const phone = el('regPhone').value.trim();
+  const errBox = el('regErr');
+  if(!name || !phone){
+    errBox.textContent = 'Please enter your name and phone number.';
+    errBox.classList.add('show');
+    return;
+  }
+  errBox.classList.remove('show');
+  if(!questions.length){
+    errBox.textContent = 'This quiz has no questions yet.';
+    errBox.classList.add('show');
+    return;
+  }
+
+  el('startBtn').disabled = true;
+  el('startBtn').textContent = 'Checking…';
+  try{
+    const res = await fetch('/otm_quiz/api/' + encodeURIComponent(SLUG) + '/attempts?phone=' + encodeURIComponent(phone));
+    const data = await res.json();
+    if(data.allowed === false){
+      errBox.textContent = 'You have already used all your attempts for this quiz (' + data.attempts_used + '/' + data.max_attempts + ').';
+      errBox.classList.add('show');
+      el('startBtn').disabled = false;
+      el('startBtn').textContent = 'Start Quiz →';
+      return;
+    }
+  }catch(e){
+    // if the check itself fails, don't block the student — submit is
+    // still server-enforced as the real gate.
+  }
+  el('startBtn').disabled = false;
+  el('startBtn').textContent = 'Start Quiz →';
+
+  current = 0;
+  renderQuestion();
+  showScreen('screenQuiz');
+  startTimer();
+});
+
+let timerInterval = null;
+function startTimer(){
+  const minutes = quizData.time_limit_minutes || 0;
+  if(minutes <= 0){
+    el('timerBox').style.display = 'none';
+    return;
+  }
+  let remaining = minutes * 60;
+  el('timerBox').style.display = 'block';
+  updateTimerText(remaining);
+  timerInterval = setInterval(() => {
+    remaining--;
+    updateTimerText(remaining);
+    if(remaining <= 0){
+      clearInterval(timerInterval);
+      submitQuiz(); // auto-submit whatever is answered
+    }
+  }, 1000);
+}
+function updateTimerText(seconds){
+  const m = Math.max(0, Math.floor(seconds / 60));
+  const s = Math.max(0, seconds % 60);
+  el('timerText').textContent = String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+}
+
+function renderQuestion(){
+  const q = questions[current];
+  el('qCount').textContent = (current + 1) + ' / ' + questions.length;
+  el('progressFill').style.width = ((current) / questions.length * 100) + '%';
+  el('qText').textContent = q.question_text;
+
+  const optsEl = el('qOpts');
+  optsEl.innerHTML = '';
+  ['A','B','C','D'].forEach(letter => {
+    const opt = document.createElement('div');
+    opt.className = 'opt' + (answers[q.id] === letter ? ' selected' : '');
+    opt.innerHTML = '<span class="letter">' + letter + '</span><span>' + (q.options[letter] || '') + '</span>';
+    opt.addEventListener('click', () => {
+      answers[q.id] = letter;
+      renderQuestion();
+    });
+    optsEl.appendChild(opt);
+  });
+
+  el('prevBtn').style.display = current > 0 ? 'block' : 'none';
+  el('nextBtn').disabled = !answers[q.id];
+  el('nextBtn').textContent = (current === questions.length - 1) ? 'Submit →' : 'Next →';
+}
+
+el('prevBtn').addEventListener('click', () => {
+  if(current > 0){ current--; renderQuestion(); }
+});
+
+el('nextBtn').addEventListener('click', () => {
+  if(current < questions.length - 1){
+    current++;
+    renderQuestion();
+  } else {
+    submitQuiz();
+  }
+});
+
+let submitting = false;
+async function submitQuiz(){
+  if(submitting) return;
+  submitting = true;
+  if(timerInterval) clearInterval(timerInterval);
+  el('nextBtn').disabled = true;
+  el('nextBtn').textContent = 'Submitting…';
+  const payload = {
+    name: el('regName').value.trim(),
+    phone: el('regPhone').value.trim(),
+    place: el('regPlace').value.trim(),
+    email: el('regEmail').value.trim(),
+    answers: answers,
+  };
+  let result;
+  try{
+    const res = await fetch('/otm_quiz/api/' + encodeURIComponent(SLUG) + '/submit', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(payload),
+    });
+    result = await res.json();
+    if(result.error) throw new Error(result.error);
+  }catch(e){
+    submitting = false;
+    el('nextBtn').disabled = false;
+    el('nextBtn').textContent = 'Submit →';
+    alert('Could not submit: ' + (e.message || 'please try again.'));
+    return;
+  }
+  showResult(result);
+}
+
+function showResult(result){
+  el('resultName').textContent = el('regName').value.trim() || 'there';
+  el('resultLabel').textContent = result.band_label || 'Quiz Completed';
+  el('resultMsg').textContent = result.band_message || '';
+  el('resultRegNo').textContent = result.registration_no || '';
+  el('resultScore').textContent = result.score + ' / ' + result.total + ' (' + result.percentage + '%)';
+  el('resultValidUntil').textContent = result.valid_until || '';
+
+  showScreen('screenResult');
+
+  const card = el('resultCard');
+  if(result.animation_enabled){
+    card.classList.add('pop');
+    burstConfetti();
+  } else {
+    card.classList.add('plain');
+  }
+}
+
+function burstConfetti(){
+  const colors = ['#f5730a', '#ffb04a', '#ff5f5f', '#7a3fd6', '#4ac1ff'];
+  const layer = el('confetti');
+  layer.innerHTML = '';
+  for(let i = 0; i < 26; i++){
+    const dot = document.createElement('div');
+    dot.className = 'dot';
+    const angle = Math.random() * Math.PI * 2;
+    const dist = 90 + Math.random() * 160;
+    dot.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+    dot.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
+    dot.style.background = colors[i % colors.length];
+    dot.style.animationDelay = (Math.random() * 0.15) + 's';
+    layer.appendChild(dot);
+  }
+  setTimeout(() => { layer.innerHTML = ''; }, 1200);
+}
+</script>
+</body>
+</html>

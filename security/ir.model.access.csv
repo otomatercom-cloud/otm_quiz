@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_otm_quiz_quiz_admin,otm.quiz.quiz.admin,model_otm_quiz_quiz,group_quiz_admin,1,1,1,1
+access_otm_quiz_question_admin,otm.quiz.question.admin,model_otm_quiz_question,group_quiz_admin,1,1,1,1
+access_otm_quiz_score_band_admin,otm.quiz.score.band.admin,model_otm_quiz_score_band,group_quiz_admin,1,1,1,1
+access_otm_quiz_attempt_admin,otm.quiz.attempt.admin,model_otm_quiz_attempt,group_quiz_admin,1,1,1,1
+access_otm_quiz_answer_admin,otm.quiz.answer.admin,model_otm_quiz_answer,group_quiz_admin,1,1,1,1
+access_otm_quiz_question_import_admin,otm.quiz.question.import.admin,model_otm_quiz_question_import,group_quiz_admin,1,1,1,1
